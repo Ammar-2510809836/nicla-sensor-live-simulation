@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+
+# Data files (large CSVs and PNGs from live sessions)
+live_stream_*.csv
+live_stream_*.png
+blackbox_drop_*.csv
+blackbox_drop_*.png
+blackbox_sim_*.csv
+blackbox_sim_*.png
+
+# Arduino build artifacts
+Blackbox_Simulation/nicla_blackbox/build/
+*.elf
+*.hex
+*.bin
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Zip archives
+*.zip

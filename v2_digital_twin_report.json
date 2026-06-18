@@ -1,0 +1,190 @@
+{
+  "model_type": "lumped mass energy model, not FEA",
+  "assumptions": {
+    "gravity_m_s2": 9.81,
+    "electronics_mass_g": {
+      "Arduino Nicla Sense ME": 2.0,
+      "assumed small LiPo/cell": 8.0,
+      "wires/connector allowance": 2.0
+    },
+    "stopping_distances_mm": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    "mass_note": "Weigh the printed assembly for final calculations."
+  },
+  "parts": [
+    {
+      "file": "v2_bottom_shell_abs.stl",
+      "material": "ABS",
+      "stl_volume_cm3": 29.1,
+      "density_g_cm3": 1.04,
+      "print_factor": 0.9,
+      "estimated_mass_g": 27.2
+    },
+    {
+      "file": "v2_top_lid_abs.stl",
+      "material": "ABS",
+      "stl_volume_cm3": 19.09,
+      "density_g_cm3": 1.04,
+      "print_factor": 0.9,
+      "estimated_mass_g": 17.9
+    },
+    {
+      "file": "v2_internal_tpu_cradle.stl",
+      "material": "TPU",
+      "stl_volume_cm3": 8.75,
+      "density_g_cm3": 1.2,
+      "print_factor": 0.95,
+      "estimated_mass_g": 10.0
+    },
+    {
+      "file": "v2_tpu_lid_pad.stl",
+      "material": "TPU",
+      "stl_volume_cm3": 3.79,
+      "density_g_cm3": 1.2,
+      "print_factor": 0.95,
+      "estimated_mass_g": 4.3
+    },
+    {
+      "file": "v2_bottom_tpu_bumper.stl",
+      "material": "TPU",
+      "stl_volume_cm3": 25.27,
+      "density_g_cm3": 1.2,
+      "print_factor": 0.95,
+      "estimated_mass_g": 28.8
+    },
+    {
+      "file": "v2_top_tpu_bumper.stl",
+      "material": "TPU",
+      "stl_volume_cm3": 25.27,
+      "density_g_cm3": 1.2,
+      "print_factor": 0.95,
+      "estimated_mass_g": 28.8
+    },
+    {
+      "file": "v2_side_tpu_ring.stl",
+      "material": "TPU",
+      "stl_volume_cm3": 5.32,
+      "density_g_cm3": 1.2,
+      "print_factor": 0.95,
+      "estimated_mass_g": 6.1
+    }
+  ],
+  "estimated_printed_part_mass_g": 123.1,
+  "estimated_total_mass_g": 135.1,
+  "impact_cases": [
+    {
+      "drop_height_m": 3.0,
+      "impact_velocity_m_s": 7.67,
+      "impact_energy_j": 3.98,
+      "effective_stopping_distance_mm": 4,
+      "average_deceleration_g": 750,
+      "average_force_n": 993.8,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 3.0,
+      "impact_velocity_m_s": 7.67,
+      "impact_energy_j": 3.98,
+      "effective_stopping_distance_mm": 6,
+      "average_deceleration_g": 500,
+      "average_force_n": 662.5,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 3.0,
+      "impact_velocity_m_s": 7.67,
+      "impact_energy_j": 3.98,
+      "effective_stopping_distance_mm": 8,
+      "average_deceleration_g": 375,
+      "average_force_n": 496.9,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 3.0,
+      "impact_velocity_m_s": 7.67,
+      "impact_energy_j": 3.98,
+      "effective_stopping_distance_mm": 10,
+      "average_deceleration_g": 300,
+      "average_force_n": 397.5,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 3.0,
+      "impact_velocity_m_s": 7.67,
+      "impact_energy_j": 3.98,
+      "effective_stopping_distance_mm": 12,
+      "average_deceleration_g": 250,
+      "average_force_n": 331.3,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 3.0,
+      "impact_velocity_m_s": 7.67,
+      "impact_energy_j": 3.98,
+      "effective_stopping_distance_mm": 14,
+      "average_deceleration_g": 214,
+      "average_force_n": 283.9,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 4.0,
+      "impact_velocity_m_s": 8.86,
+      "impact_energy_j": 5.3,
+      "effective_stopping_distance_mm": 4,
+      "average_deceleration_g": 1000,
+      "average_force_n": 1325.1,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 4.0,
+      "impact_velocity_m_s": 8.86,
+      "impact_energy_j": 5.3,
+      "effective_stopping_distance_mm": 6,
+      "average_deceleration_g": 667,
+      "average_force_n": 883.4,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 4.0,
+      "impact_velocity_m_s": 8.86,
+      "impact_energy_j": 5.3,
+      "effective_stopping_distance_mm": 8,
+      "average_deceleration_g": 500,
+      "average_force_n": 662.5,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 4.0,
+      "impact_velocity_m_s": 8.86,
+      "impact_energy_j": 5.3,
+      "effective_stopping_distance_mm": 10,
+      "average_deceleration_g": 400,
+      "average_force_n": 530.0,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 4.0,
+      "impact_velocity_m_s": 8.86,
+      "impact_energy_j": 5.3,
+      "effective_stopping_distance_mm": 12,
+      "average_deceleration_g": 333,
+      "average_force_n": 441.7,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    },
+    {
+      "drop_height_m": 4.0,
+      "impact_velocity_m_s": 8.86,
+      "impact_energy_j": 5.3,
+      "effective_stopping_distance_mm": 14,
+      "average_deceleration_g": 286,
+      "average_force_n": 378.6,
+      "note": "Peak g can be higher than average; TPU response is nonlinear."
+    }
+  ]
+}

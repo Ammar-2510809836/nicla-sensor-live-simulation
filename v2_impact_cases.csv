@@ -1,0 +1,13 @@
+drop_height_m,impact_velocity_m_s,impact_energy_j,effective_stopping_distance_mm,average_deceleration_g,average_force_n,note
+3.0,7.67,3.98,4,750,993.8,Peak g can be higher than average; TPU response is nonlinear.
+3.0,7.67,3.98,6,500,662.5,Peak g can be higher than average; TPU response is nonlinear.
+3.0,7.67,3.98,8,375,496.9,Peak g can be higher than average; TPU response is nonlinear.
+3.0,7.67,3.98,10,300,397.5,Peak g can be higher than average; TPU response is nonlinear.
+3.0,7.67,3.98,12,250,331.3,Peak g can be higher than average; TPU response is nonlinear.
+3.0,7.67,3.98,14,214,283.9,Peak g can be higher than average; TPU response is nonlinear.
+4.0,8.86,5.3,4,1000,1325.1,Peak g can be higher than average; TPU response is nonlinear.
+4.0,8.86,5.3,6,667,883.4,Peak g can be higher than average; TPU response is nonlinear.
+4.0,8.86,5.3,8,500,662.5,Peak g can be higher than average; TPU response is nonlinear.
+4.0,8.86,5.3,10,400,530.0,Peak g can be higher than average; TPU response is nonlinear.
+4.0,8.86,5.3,12,333,441.7,Peak g can be higher than average; TPU response is nonlinear.
+4.0,8.86,5.3,14,286,378.6,Peak g can be higher than average; TPU response is nonlinear.

@@ -1,0 +1,233 @@
+--- PAGE 1 ---
+FH KUFSTEIN TIROL  ·  RAPID PROTOTYPING  ·  SPS.BBM.24
+THE CHALLENGE
+The BlackboxChallengeBuild a device that
+survives a 3-metre
+drop, records the
+impact, and
+transmits it —
+completely
+untouched.
+KICKOFF
+10 June 2026
+DROP EVENT
+24 June 2026
+COURSE
+
+--- PAGE 2 ---
+The Setup
+TEAMS
+2 × 4Two teams of four. Small
+enough that everyone
+builds.
+WINDOW
+14 days10 June kicko! → 24 June
+live drop.
+MAKERLAB
+OpenPrinters, laser, resin —
+available throughout.
+SUBMISSION
+2 partsLive telemetry on drop
+day + your AI Logbook.
+ORIENTATION
+02 / 17
+
+--- PAGE 3 ---
+Build an
+autonomous
+blackbox — a
+device that
+survives a 3-metre
+drop onto
+concrete, records
+the full impact as
+acceleration data,
+and transmits that
+data wirelessly
+THE MISSION
+03 / 17
+
+--- PAGE 4 ---
+Build a Survivor
+01
+Survive
+Take a 3-metre fall onto bare
+concrete with electronics intact.
+02
+Record
+Capture the complete
+impact as X, Y, Z acceleration
+data.
+03
+Transmit
+Recognise it has landed and
+serve the data wirelessly.
+WHAT THE DEVICE MUST DO
+04 / 17
+
+--- PAGE 5 ---
+3m
+Stationary height.
+Bare concrete floor.
+No second chance.
+ONE DROP, LIVE, IN FRONT OF THE WHOLE COURSE.
+THE DROP
+05 / 17
+
+--- PAGE 6 ---
+Fixed vs. Open
+FIXED — provided by the course
+ OPEN — your engineering call
+THE RULES OF THE BUILD
+ESP32 with integrated ba!ery
+Sensors from the provided set
+3-metre drop height, concrete ﬂoor
+No adhesives, no tape — zero bonding
+agents
+Enclosure geometry & material
+Fabrication process — FDM, laser, resin
+Type of wireless data transfer
+Data visualisation & presentation
+06 / 17
+
+--- PAGE 7 ---
+AI Is Your Co-Engineer
+Your primary engineering tool throughout
+this project is Generative AI — not a side
+helper, the core of how you work.
+Every significant design decision must be
+developed with AI and documented in your
+team's AI Logbook.
+YOUR PRIMARY TOOL
+07 / 17
+
+--- PAGE 8 ---
+Drop Day in the Aula
+1Drop it live
+Switched on, fully sealed,
+released from a stationary 3-
+metre height onto the concrete
+— by your team, in front of the
+course.
+2Don't touch it
+No opening, no manipulation. The
+device must recognise on its own
+that it has landed and make its
+data accessible wirelessly.
+3Pull the data
+Connect, retrieve the telemetry
+ﬁle, and plot the X, Y, Z curves
+with the resultant force — live.
+HOW THE VALIDATION RUNS
+08 / 17
+
+--- PAGE 9 ---
+Once it lands,you can'ttouch it.The casing stays
+sealed. The device has
+to know it has landed
+— and open its data to
+you over the air, on its
+own.
+THE ONE RULE AFTER IMPACT
+09 / 17
+
+--- PAGE 10 ---
+Reading the Impact
+X axis
+Y axis
+Z axis
+Resultant
+A clean baseline, one
+violent spike, then
+ringing as the
+structure se!les.
+That curve is your
+proof.
+IMPACT
+t = 0 ms +200 ms
+g
+THE DATA YOU CAPTURE
+
+--- PAGE 11 ---
+A device that
+fails the drop but
+documents an
+excellent AI-
+driven process
+can still score
+very well.
+THE PROCESS IS THE PRODUCT — NOT THE OUTCOME OF A SINGLE EVENT.
+WHAT'S REALLY BEING GRADED
+11 / 17
+
+--- PAGE 12 ---
+Two Weeks to the Drop
+10 JunKicko! Form teams, set up a shared AI workspace, lock a concept. Leave with an architecture
+plan.
+11 JunFirst prototypesFirst hardware test, ﬁrst sensor output, ﬁrst CAD sketch. Fail as early as you can.
+17 JunMid-review A 5-minute stand-up — not what worked, but what didn't and how AI helped you solve
+it.
+19 JunFinal sprint Last chance to iterate. Print the enclosure, stabilise ﬁrmware, ﬁnalise the
+visualisation.
+24 JunDrop event 3 metres. Concrete. No second chance. Show what you built.
+THE ROAD TO 24 JUNE
+12 / 17
+
+--- PAGE 13 ---
+Today: Kickoff
+BY END OF DAY
+ THE GOAL
+A clear architecture plan — and
+the one critical question that
+could make your concept fail.
+RIGHT NOW · 10 JUNE
+Form your team of four
+Conﬁgure a shared AI workspace
+Develop and agree your concept
+13 / 17
+
+--- PAGE 14 ---
+The AI Logbook
+Set up a shared AI workspace from day one.
+Every relevant prompt, decision, dead end,
+and pivot lands there automatically.
+At the end, you turn that record into a
+learning curve — and that reflection is the
+core of your submission.
+WHAT REALLY COUNTS
+14 / 17
+
+--- PAGE 15 ---
+Your Learning Curve
+Q1
+What did you assume at the start — and
+what turned out to be wrong?
+Q2
+Where did the AI suggest a
+fundamentally different approach?
+Q3
+Where did the AI fail, and you had to
+decide for yourselves?
+Q4
+What would you prompt differently next
+time?
+THE FOUR QUESTIONS TO ANSWER
+15 / 17
+
+--- PAGE 16 ---
+How You're Graded
+40%AI Integration & Process Documentation
+Prompt quality, documented pivots, and critical reﬂection in the AI Logbook.
+25%Functional Execution & Data Integrity
+Survives the drop, complete telemetry, successful wireless transfer.
+20%Mechanical Engineering & Fabrication
+Fabrication quality, precise adhesive-free joints, weight vs. impact energy.
+15%Data Visualisation & Presentation
+Clarity of the visualisation, live plo"ing, overall presentation.
+THE WEIGHTING
+16 / 17
+
+--- PAGE 17 ---
+THAT IS RAPID PROTOTYPING.
+THE BLACKBOX CHALLENGE  ·  FH KUFSTEIN TIROL  ·  24 JUNE 2026
+Fail early, failoften —and documentwhat youlearned.
