@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Blackbox Live — Nicla Sense ME</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="GLTFLoader.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    #header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    #header h1 { font-size: 14px; color: #58a6ff; font-weight: bold; }
+    #ws-status {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: #21262d;
+      color: #8b949e;
+    }
+    #ws-status.connected { background: #1a2f1a; color: #3fb950; }
+    #ws-status.error     { background: #2f1a1a; color: #f85149; }
+
+    /* ── Phase banner ───────────────────────────────────── */
+    #phase-banner {
+      text-align: center;
+      padding: 10px 0 8px;
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #3fb950;
+      background: #161b22;
+      border-bottom: 2px solid #30363d;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    #phase-sub {
+      font-size: 11px;
+      color: #8b949e;
+      font-weight: normal;
+      margin-left: 10px;
+      letter-spacing: 0;
+    }
+
+    /* ── Main layout ────────────────────────────────────── */
+    #main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ── 3D panel (left, spans both rows) ───────────────── */
+    #panel-3d {
+      grid-row: 1 / 3;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 8px 8px;
+    }
+    #panel-3d .label {
+      font-size: 11px;
+      color: #8b949e;
+      margin-bottom: 6px;
+      align-self: flex-start;
+    }
+    #canvas-3d { border-radius: 4px; }
+    #euler-readout {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8b949e;
+      display: flex;
+      gap: 14px;
+    }
+    #euler-readout span { color: #c9d1d9; }
+
+    #g-readout {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #e3b341;
+      font-weight: bold;
+    }
+
+    #stats-box {
+      margin-top: 10px;
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.8;
+      color: #8b949e;
+      flex: 1;
+    }
+    #stats-box b { color: #c9d1d9; }
+
+    /* ── Graph panels ───────────────────────────────────── */
+    .graph-panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px 4px;
+      min-height: 0;
+    }
+    .graph-panel .label {
+      font-size: 11px;
+      color: #8b949e;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+    .plotly-wrap { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header">
+  <h1>⬛ Blackbox Live  ·  Nicla Sense ME  ·  BHI260AP</h1>
+  <div id="ws-status">⬤  Connecting…</div>
+</div>
+
+<!-- Phase banner -->
+<div id="phase-banner">
+  ●&nbsp; IDLE <span id="phase-sub">Device at rest</span>
+</div>
+
+<!-- Main grid -->
+<div id="main">
+
+  <!-- Left: 3D Nicla model -->
+  <div id="panel-3d">
+    <div class="label">📦 Quaternion Rotation — BHI260AP  SENSOR_ID_RV</div>
+    <canvas id="canvas-3d" width="290" height="290"></canvas>
+    <div id="euler-readout">
+      Roll&nbsp;<span id="roll">—</span>°
+      Pitch&nbsp;<span id="pitch">—</span>°
+      Yaw&nbsp;<span id="yaw">—</span>°
+    </div>
+    <div id="g-readout">|g| = <span id="g-val">—</span></div>
+    <div id="stats-box">
+      <b>Phase</b>  <span id="s-phase">IDLE</span><br>
+      <b>Max&nbsp;|g|</b>  <span id="s-maxg">0.000</span><br>
+      <b>Acc&nbsp;X</b>&nbsp;&nbsp;  <span id="s-ax">—</span><br>
+      <b>Acc&nbsp;Y</b>&nbsp;&nbsp;  <span id="s-ay">—</span><br>
+      <b>Acc&nbsp;Z</b>&nbsp;&nbsp;  <span id="s-az">—</span><br>
+      <b>Gyr&nbsp;X</b>&nbsp;&nbsp;  <span id="s-gx">—</span>&nbsp;°/s<br>
+      <b>Gyr&nbsp;Y</b>&nbsp;&nbsp;  <span id="s-gy">—</span>&nbsp;°/s<br>
+      <b>Gyr&nbsp;Z</b>&nbsp;&nbsp;  <span id="s-gz">—</span>&nbsp;°/s<br>
+      <b>Samples</b>&nbsp;  <span id="s-n">0</span>
+    </div>
+  </div>
+
+  <!-- Top-right: Accel + Gyro -->
+  <div class="graph-panel">
+    <div class="label">📈 Acceleration X / Y / Z &nbsp;(g)</div>
+    <div class="plotly-wrap" id="plot-accel"></div>
+  </div>
+
+  <!-- Bottom-right: Resultant |g| -->
+  <div class="graph-panel">
+    <div class="label">📈 Gyroscope X / Y / Z &nbsp;(°/s)&nbsp;&nbsp;&nbsp; Resultant |g|</div>
+    <div class="plotly-wrap" id="plot-gyro-R" style="display:flex;gap:4px;flex:1;min-height:0;">
+      <div id="plot-gyro" style="flex:1;min-height:0;"></div>
+      <div id="plot-R"    style="flex:1;min-height:0;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════════════
+const WS_URL    = 'ws://localhost:8765';
+const MAX_PTS   = 800;   // rolling window points
+
+const DARK_BG   = '#0d1117';
+const CARD_BG   = '#161b22';
+const GRID_C    = '#21262d';
+const TEXT_C    = '#c9d1d9';
+
+// Phase colours
+const PHASE_CFG = {
+  'IDLE':      { color: '#3fb950', icon: '●',  sub: 'Device at rest' },
+  'FREE-FALL': { color: '#388bfd', icon: '↓',  sub: 'Falling…' },
+  'IMPACT':    { color: '#f85149', icon: '✦',  sub: 'Impact detected!' },
+  'SETTLE':    { color: '#e3b341', icon: '~',  sub: 'Coming to rest' },
+};
+
+// ════════════════════════════════════════════════════════════
+//  DATA BUFFERS
+// ════════════════════════════════════════════════════════════
+let t_buf=[],ax_buf=[],ay_buf=[],az_buf=[];
+let gx_buf=[],gy_buf=[],gz_buf=[],R_buf=[];
+let sample_count=0, max_R=0;
+
+function push(buf, val) {
+  buf.push(val);
+  if (buf.length > MAX_PTS) buf.shift();
+}
+
+// ════════════════════════════════════════════════════════════
+//  THREE.JS — Real Nicla GLB model
+// ════════════════════════════════════════════════════════════
+const canvas3d = document.getElementById('canvas-3d');
+const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
+renderer.setSize(290, 290);
+renderer.setPixelRatio(window.devicePixelRatio);
+
+const scene    = new THREE.Scene();
+scene.background = new THREE.Color(0x21262d);
+
+const camera   = new THREE.PerspectiveCamera(60, 1, 0.1, 10000);
+camera.position.set(0, 25, 0);
+camera.lookAt(new THREE.Vector3(0, 0, 0));
+
+// Lights — match the Arduino dashboard
+const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+dirLight.position.set(-20, 100, -10);
+scene.add(dirLight);
+scene.add(dirLight.target);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, 0.8));
+
+let arduinoModel = null;
+let modelPivot   = null;   // pivot receives sensor quaternion
+let ledMaterial  = null;
+let ledLight     = null;
+let modelReady   = false;
+
+// Pivot group — sensor quaternion is applied here.
+// Model lives inside pivot with its base orientation fixed.
+modelPivot = new THREE.Group();
+scene.add(modelPivot);
+
+const loader = new THREE.GLTFLoader();
+loader.load(
+  'models/niclaSenseME.glb',
+  function(gltf) {
+    arduinoModel = gltf.scene;
+
+    // LED cube
+    const ledGeo  = new THREE.BoxGeometry(1,1,1);
+    ledMaterial    = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+    const ledMesh  = new THREE.Mesh(ledGeo, ledMaterial);
+    ledMesh.position.set(9, -10, -1);
+    ledLight = new THREE.PointLight(0x00ff00, 3, 40);
+    ledLight.position.set(9, -10, -1.2);
+    arduinoModel.add(ledMesh);
+    arduinoModel.add(ledLight);
+
+    // Base orientation: GLB is Z-up, Three.js is Y-up → rotate -90° around X.
+    // This rotation is FIXED — never overwritten.
+    arduinoModel.rotation.x = -Math.PI / 2;
+
+    // Add model INTO pivot (not directly into scene)
+    modelPivot.add(arduinoModel);
+
+    modelReady = true;
+    renderer.render(scene, camera);
+    console.log('Nicla model loaded ✓');
+  },
+  function(xhr) {
+    const pct = Math.round(xhr.loaded / xhr.total * 100);
+    document.querySelector('#panel-3d .label').textContent = `Loading 3D model… ${pct}%`;
+  },
+  function(err) {
+    console.error('GLB load error:', err);
+    document.querySelector('#panel-3d .label').textContent = '⚠ Model load failed — check console';
+  }
+);
+
+// Apply LED colour based on phase
+function setLedPhase(phase) {
+  if (!ledMaterial || !ledLight) return;
+  const colours = {
+    'IDLE':      0x00ff00,
+    'FREE-FALL': 0x0088ff,
+    'IMPACT':    0xff2200,
+    'SETTLE':    0xffaa00,
+  };
+  const c = colours[phase] || 0x00ff00;
+  ledMaterial.color.setHex(c);
+  ledLight.color.setHex(c);
+}
+
+// ════════════════════════════════════════════════════════════
+//  PLOTLY — Accel, Gyro, Resultant
+// ════════════════════════════════════════════════════════════
+const plotLayout = {
+  plot_bgcolor:  DARK_BG,
+  paper_bgcolor: CARD_BG,
+  margin: { l:36, r:8, t:8, b:28 },
+  showlegend: true,
+  legend: { font:{color:TEXT_C,size:9}, bgcolor:'rgba(0,0,0,0)' },
+  xaxis: { color:TEXT_C, gridcolor:GRID_C, showticklabels:true, tickfont:{size:8} },
+  yaxis: { color:TEXT_C, gridcolor:GRID_C, tickfont:{size:8} },
+};
+
+Plotly.newPlot('plot-accel', [
+  { name:'X', y:[], mode:'lines', line:{color:'#79c0ff',width:1.2} },
+  { name:'Y', y:[], mode:'lines', line:{color:'#56d364',width:1.2} },
+  { name:'Z', y:[], mode:'lines', line:{color:'#f78166',width:1.2} },
+], { ...plotLayout, yaxis:{...plotLayout.yaxis, title:{text:'g', font:{size:9,color:TEXT_C}}} });
+
+Plotly.newPlot('plot-gyro', [
+  { name:'Gx', y:[], mode:'lines', line:{color:'#d2a8ff',width:1.0} },
+  { name:'Gy', y:[], mode:'lines', line:{color:'#ffa657',width:1.0} },
+  { name:'Gz', y:[], mode:'lines', line:{color:'#39d353',width:1.0} },
+], { ...plotLayout, yaxis:{...plotLayout.yaxis, title:{text:'°/s', font:{size:9,color:TEXT_C}}} });
+
+Plotly.newPlot('plot-R', [
+  { name:'|g|', y:[], mode:'lines', line:{color:'#e3b341',width:1.5},
+    fill:'tozeroy', fillcolor:'rgba(227,179,65,0.08)' },
+], {
+  ...plotLayout,
+  shapes: [
+    { type:'line', x0:0, x1:1, xref:'paper', y0:0.25, y1:0.25,
+      line:{color:'#388bfd',width:1,dash:'dot'} },
+    { type:'line', x0:0, x1:1, xref:'paper', y0:4.0,  y1:4.0,
+      line:{color:'#f85149',width:1,dash:'dot'} },
+  ],
+  yaxis:{...plotLayout.yaxis, title:{text:'|g|', font:{size:9,color:TEXT_C}}},
+});
+
+let frameN = 0;
+
+function updatePlots() {
+  // Update every other animation frame (~30 fps) to keep UI smooth
+  frameN++;
+  if (frameN % 2 === 0) {
+    Plotly.restyle('plot-accel', { y: [ax_buf.slice(), ay_buf.slice(), az_buf.slice()] });
+    Plotly.restyle('plot-gyro',  { y: [gx_buf.slice(), gy_buf.slice(), gz_buf.slice()] });
+    Plotly.restyle('plot-R',     { y: [R_buf.slice()] });
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  PHASE BANNER
+// ════════════════════════════════════════════════════════════
+let lastPhase = '';
+
+function updatePhase(phase, R) {
+  if (phase === lastPhase) return;
+  lastPhase = phase;
+  const cfg = PHASE_CFG[phase] || PHASE_CFG['IDLE'];
+  const banner = document.getElementById('phase-banner');
+  banner.style.color = cfg.color;
+  banner.innerHTML = `${cfg.icon}&nbsp; ${phase} <span id="phase-sub">${cfg.sub}</span>`;
+
+  // Background flash on IMPACT
+  banner.style.background = phase === 'IMPACT' ? '#1a0505' : '#161b22';
+
+  setLedPhase(phase);
+}
+
+// ════════════════════════════════════════════════════════════
+//  WEBSOCKET — receive data from ble_bridge.py
+// ════════════════════════════════════════════════════════════
+const wsStatus = document.getElementById('ws-status');
+let ws = null;
+
+function connectWS() {
+  wsStatus.className = '';
+  wsStatus.textContent = '⬤  Connecting…';
+
+  ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    wsStatus.className = 'connected';
+    wsStatus.textContent = '⬤  Connected';
+  };
+
+  ws.onmessage = (evt) => {
+    let d;
+    try { d = JSON.parse(evt.data); } catch(e) { return; }
+
+    // Buffer data
+    push(t_buf,  d.t_rel);
+    push(ax_buf, d.ax); push(ay_buf, d.ay); push(az_buf, d.az);
+    push(gx_buf, d.gx); push(gy_buf, d.gy); push(gz_buf, d.gz);
+    push(R_buf,  d.R);
+    sample_count++;
+    if (d.R > max_R) max_R = d.R;
+
+    // 3D model rotation
+    // Sensor (BHI260AP ENU frame): X=East, Y=North, Z=Up
+    // Three.js Y-up frame:         X=East, Y=Up,   Z=South(-North)
+    // Remap: (qx, qy, qz) → (qx, qz, -qy)
+    // Apply to pivot — arduinoModel's base -90° X rotation stays untouched.
+    if (modelReady) {
+      const q = new THREE.Quaternion(d.qx, d.qz, -d.qy, d.qw);
+      q.normalize();
+      modelPivot.setRotationFromQuaternion(q);
+      renderer.render(scene, camera);
+
+      // Euler angles for readout
+      const euler = new THREE.Euler().setFromQuaternion(q, 'XYZ');
+      const deg = v => Math.round(v * 180 / Math.PI);
+      document.getElementById('roll').textContent  = deg(euler.x);
+      document.getElementById('pitch').textContent = deg(euler.y);
+      document.getElementById('yaw').textContent   = deg(euler.z);
+    }
+
+    // Phase + banner
+    updatePhase(d.phase, d.R);
+
+    // Live readouts
+    document.getElementById('g-val').textContent    = d.R.toFixed(3);
+    document.getElementById('s-phase').textContent  = d.phase;
+    document.getElementById('s-maxg').textContent   = max_R.toFixed(3);
+    document.getElementById('s-ax').textContent     = (d.ax >= 0 ? '+' : '') + d.ax.toFixed(3) + ' g';
+    document.getElementById('s-ay').textContent     = (d.ay >= 0 ? '+' : '') + d.ay.toFixed(3) + ' g';
+    document.getElementById('s-az').textContent     = (d.az >= 0 ? '+' : '') + d.az.toFixed(3) + ' g';
+    document.getElementById('s-gx').textContent     = d.gx.toFixed(1);
+    document.getElementById('s-gy').textContent     = d.gy.toFixed(1);
+    document.getElementById('s-gz').textContent     = d.gz.toFixed(1);
+    document.getElementById('s-n').textContent      = sample_count;
+  };
+
+  ws.onclose = () => {
+    wsStatus.className = 'error';
+    wsStatus.textContent = '⬤  Disconnected — retrying in 3 s…';
+    setTimeout(connectWS, 3000);
+  };
+
+  ws.onerror = () => {
+    wsStatus.className = 'error';
+    wsStatus.textContent = '⬤  No bridge — run ble_bridge.py first';
+  };
+}
+
+// ════════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ════════════════════════════════════════════════════════════
+function animate() {
+  requestAnimationFrame(animate);
+  updatePlots();
+}
+
+connectWS();
+animate();
+</script>
+</body>
+</html>

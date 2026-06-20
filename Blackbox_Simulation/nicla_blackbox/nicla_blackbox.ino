@@ -89,8 +89,12 @@ static int      ringCount  = 0;
 static int      recCount   = 0;
 
 // ── State machine ─────────────────────────────────────────────────────────────
-enum State { IDLE, FREEFALL_DETECT, RECORDING, DATA_READY, LIVE_STREAM };
-static State devState = IDLE;
+// LIVE_STREAM is now a parallel FLAG, not an exclusive state.
+// Recording (IDLE→FREEFALL_DETECT→RECORDING→DATA_READY) always runs independently.
+// Streaming is simply layered on top — if BLE disconnects mid-drop, recording continues.
+enum State { IDLE, FREEFALL_DETECT, RECORDING, DATA_READY };
+static State devState  = IDLE;
+static bool  streamActive = false;   // true while live_stream.py is connected
 
 // ── Sensor arm gate ───────────────────────────────────────────────────────────
 static bool    sensorArmed = false;
@@ -148,12 +152,13 @@ void writeMeta(uint32_t total, uint32_t rate, uint32_t impact_ms) {
 }
 
 void resetDevice() {
-    devState    = IDLE;
-    ringHead    = 0;
-    ringCount   = 0;
-    recCount    = 0;
-    sensorArmed = false;
-    stableCount = 0;
+    devState      = IDLE;
+    streamActive  = false;
+    ringHead      = 0;
+    ringCount     = 0;
+    recCount      = 0;
+    sensorArmed   = false;
+    stableCount   = 0;
     statusChar.writeValue(STATUS_IDLE);
     ledGreen();
     Serial.println("[BB] Reset → IDLE");
@@ -216,10 +221,12 @@ void loop() {
             resetDevice();
         }
         else if (cmd == CMD_STREAM) {
-            devState = LIVE_STREAM;
+            streamActive = true;
             statusChar.writeValue(STATUS_STREAMING);
-            ledBlue();
-            Serial.println("[BB] CMD_STREAM → LIVE_STREAM (accel+gyro+quaternion)");
+            // Do NOT change devState — recording pipeline runs independently.
+            // If device was IDLE when stream started, it will still detect the drop.
+            // If device was DATA_READY, it will still serve the stored data.
+            Serial.println("[BB] CMD_STREAM → streaming ON (recording pipeline unaffected)");
         }
         else if (cmd == CMD_REQUEST && devState == DATA_READY) {
             statusChar.writeValue(STATUS_SENDING);
@@ -359,19 +366,16 @@ void loop() {
             break;
         }
 
-        // ─── LIVE_STREAM ──────────────────────────────────────────────────────
-        case LIVE_STREAM: {
-            if (!BLE.connected()) {
-                devState    = IDLE;
-                sensorArmed = false;
-                stableCount = 0;
-                statusChar.writeValue(STATUS_IDLE);
-                ledGreen();
-                Serial.println("[BB] Stream client gone → IDLE");
-                BLE.advertise();
-                break;
-            }
+    }
 
+    // ── Parallel live stream — runs every tick, independent of devState ────────
+    // BLE disconnect stops the stream but never affects recording or DATA_READY.
+    if (streamActive) {
+        if (!BLE.connected()) {
+            streamActive = false;
+            BLE.advertise();   // re-advertise so visualizer.py can reconnect later
+            Serial.println("[BB] BLE gone → stream OFF, data safe in RAM, re-advertising");
+        } else {
             StreamPkt pkt = {
                 rawX, rawY, rawZ,
                 rawGX, rawGY, rawGZ,
@@ -384,10 +388,9 @@ void loop() {
 
             if (now - lastDebugMs >= 1000) {
                 lastDebugMs = now;
-                SERIALP("[BB] R=%.4fg  qw=%.3f qx=%.3f qy=%.3f qz=%.3f\n",
-                        R, fQW, fQX, fQY, fQZ);
+                SERIALP("[BB] STREAM  state=%d  R=%.4fg  qw=%.3f\n",
+                        (int)devState, R, fQW);
             }
-            break;
         }
     }
 }

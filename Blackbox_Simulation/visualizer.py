@@ -76,10 +76,18 @@ async def retrieve_data(device):
     data=BlackboxData(); done=asyncio.Event()
     async with BleakClient(device, timeout=30., use_cached=False) as c:
         print(f"[BLE] Connected to {device.name}")
-        st=( await c.read_gatt_char(STATUS_UUID))[0]
-        print(f"[BLE] Status: {STATUS_LABELS.get(st,hex(st))}")
+        st = (await c.read_gatt_char(STATUS_UUID))[0]
+        print(f"[BLE] Status: {STATUS_LABELS.get(st, hex(st))}")
+
+        # Wait for DATA_READY — polls every 2 s so you can connect at any point
         if st not in (STATUS_READY, STATUS_SENDING):
-            raise RuntimeError(f"Not ready (status={STATUS_LABELS.get(st,'?')}). Wait for drop.")
+            print("[BLE] Waiting for DATA_READY (device must complete a drop)…")
+            print("      Press Ctrl+C to abort.")
+            while st not in (STATUS_READY, STATUS_SENDING):
+                await asyncio.sleep(2.0)
+                st = (await c.read_gatt_char(STATUS_UUID))[0]
+                print(f"[BLE] Status: {STATUS_LABELS.get(st, hex(st))}")
+        print("[BLE] DATA_READY — starting auto-download…")
         meta=await c.read_gatt_char(META_UUID)
         if len(meta)>=12:
             data.total_samples,data.sample_rate_hz,data.impact_offset_ms=struct.unpack("<III",bytes(meta[:12]))

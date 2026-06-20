@@ -5,7 +5,7 @@
   Purpose:
   - Keep the V6 dual-lock style, but redesign the inside for an already
     printed ArcBall instead of direct Nicla/battery retention.
-  - Intended material: PLA / PLA Pro for the outer secondary box.
+  - Intended material: TPU 95A for the outer secondary box.
   - The ArcBall contains the sensor; this outer shell is a sacrificial
     secondary containment and impact spreader.
 
@@ -16,8 +16,8 @@
 
   CLI export selector:
     0 = assembly/reference
-    1 = v7b_pla_bottom_arcball_cup
-    2 = v7b_pla_press_lid_six_rib_deep_lock
+    1 = v7b_tpu95_bottom_arcball_cup
+    2 = v7b_tpu95_press_lid_six_rib_deep_lock
     9 = both parts flat for preview
 */
 
@@ -28,7 +28,7 @@ part_id = 0;
 ball_measured_d = 52.5;
 ball_clear_d = 56.5;
 
-// PLA body geometry.
+// TPU 95A body geometry.
 outer_d = 72.0;
 bottom_h = 60.0;
 floor_thick = 4.0;
@@ -42,8 +42,7 @@ plug_depth = 27.0;
 lid_cap_d = 76.0;
 lid_cap_h = 5.0;
 
-// PLA-friendly retention ribs: shallow, repeated, and deep.
-// These are not TPU-style aggressive snap beads; PLA needs smaller engagement.
+// TPU 95A retention ribs: repeated shallow ribs reduce edge-peel opening.
 rib_d = 61.05;
 rib_h = 0.8;
 groove_d = 61.75;
@@ -57,6 +56,11 @@ outer_skirt_h = 12.0;
 
 // Top opening lead-in.
 entry_chamfer_h = 2.0;
+
+// Recessed outside lid label. The lid prints cap-down, so the text is mirrored
+// in CAD and cut into the bed-facing exterior surface.
+label_cut_depth = 0.6;
+label_font = "Liberation Sans:style=Bold";
 
 module soft_outer_body(d, h) {
     union() {
@@ -118,47 +122,65 @@ module press_lid() {
     plug_top_z = lid_cap_h + plug_depth;
     skirt_top_z = lid_cap_h + outer_skirt_h;
 
-    // One connected body of revolution: cap, deep plug, shallow ribs, and
-    // external skirt. Printed with the cap on the bed and plug/skirt upward.
-    rotate_extrude()
-        polygon(points=[
-            [0, 0],
-            [cap_r, 0],
-            [cap_r, lid_cap_h],
-            [skirt_outer_r, lid_cap_h],
-            [skirt_outer_r, skirt_top_z],
-            [skirt_inner_r, skirt_top_z],
-            [skirt_inner_r, lid_cap_h],
-            [plug_outer_r, lid_cap_h],
-            [plug_outer_r, lid_cap_h + lock_depths[0] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[0] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[0]],
-            [plug_outer_r, lid_cap_h + lock_depths[0]],
-            [plug_outer_r, lid_cap_h + lock_depths[1] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[1] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[1]],
-            [plug_outer_r, lid_cap_h + lock_depths[1]],
-            [plug_outer_r, lid_cap_h + lock_depths[2] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[2] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[2]],
-            [plug_outer_r, lid_cap_h + lock_depths[2]],
-            [plug_outer_r, lid_cap_h + lock_depths[3] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[3] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[3]],
-            [plug_outer_r, lid_cap_h + lock_depths[3]],
-            [plug_outer_r, lid_cap_h + lock_depths[4] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[4] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[4]],
-            [plug_outer_r, lid_cap_h + lock_depths[4]],
-            [plug_outer_r, lid_cap_h + lock_depths[5] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[5] - rib_h],
-            [rib_d/2, lid_cap_h + lock_depths[5]],
-            [plug_outer_r, lid_cap_h + lock_depths[5]],
-            [plug_outer_r, plug_top_z],
-            [plug_inner_r, plug_top_z],
-            [plug_inner_r, lid_cap_h],
-            [0, lid_cap_h]
-        ]);
+    difference() {
+        // One connected body of revolution: cap, deep plug, shallow ribs, and
+        // external skirt. Printed with the cap on the bed and plug/skirt upward.
+        rotate_extrude()
+            polygon(points=[
+                [0, 0],
+                [cap_r, 0],
+                [cap_r, lid_cap_h],
+                [skirt_outer_r, lid_cap_h],
+                [skirt_outer_r, skirt_top_z],
+                [skirt_inner_r, skirt_top_z],
+                [skirt_inner_r, lid_cap_h],
+                [plug_outer_r, lid_cap_h],
+                [plug_outer_r, lid_cap_h + lock_depths[0] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[0] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[0]],
+                [plug_outer_r, lid_cap_h + lock_depths[0]],
+                [plug_outer_r, lid_cap_h + lock_depths[1] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[1] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[1]],
+                [plug_outer_r, lid_cap_h + lock_depths[1]],
+                [plug_outer_r, lid_cap_h + lock_depths[2] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[2] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[2]],
+                [plug_outer_r, lid_cap_h + lock_depths[2]],
+                [plug_outer_r, lid_cap_h + lock_depths[3] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[3] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[3]],
+                [plug_outer_r, lid_cap_h + lock_depths[3]],
+                [plug_outer_r, lid_cap_h + lock_depths[4] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[4] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[4]],
+                [plug_outer_r, lid_cap_h + lock_depths[4]],
+                [plug_outer_r, lid_cap_h + lock_depths[5] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[5] - rib_h],
+                [rib_d/2, lid_cap_h + lock_depths[5]],
+                [plug_outer_r, lid_cap_h + lock_depths[5]],
+                [plug_outer_r, plug_top_z],
+                [plug_inner_r, plug_top_z],
+                [plug_inner_r, lid_cap_h],
+                [0, lid_cap_h]
+            ]);
+
+        lid_label_cut();
+    }
+}
+
+module lid_label_cut() {
+    translate([0, 0, -0.05])
+        mirror([1, 0, 0])
+            linear_extrude(height=label_cut_depth + 0.1)
+                union() {
+                    translate([0, 8.5])
+                        text("SPAI-SS26 CHL", size=5.0, font=label_font,
+                             halign="center", valign="center");
+                    translate([0, -1.5])
+                        text("AK  MFS  KP  AP", size=5.0, font=label_font,
+                             halign="center", valign="center");
+                }
 }
 
 module assembly() {
