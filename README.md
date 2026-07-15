@@ -94,7 +94,7 @@ Generative AI was used not as a search engine, but as an active **co-engineer** 
 The final design uses a robot form factor, where the head acts as the lid and the body acts as the storage cup for the Nicla and battery.
 
 #### Final 3D-Printed TPU Robot Capsule Design
-![Final Robot Design](V10_TPU_ROBOT_4LOCK_DEEP/final_tpu_robot_design.png)
+![Final Robot Design](IMG_20260622_175009.jpg)
 
 * **Lid Plug Depth:** $19.5\text{ mm}$ deep neck insertion to prevent tilting.
 * **Four Snap Ribs:** Rib diameter $57.10\text{ mm}$ engaging into $58.05\text{ mm}$ grooves.
