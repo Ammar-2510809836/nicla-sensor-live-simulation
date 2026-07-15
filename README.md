@@ -22,7 +22,7 @@ While the challenge guidelines specify an ESP32 with an integrated battery, our 
 
 ---
 
-## 2. AI Integration & Process Documentation (40% Grade Weight)
+## 2. AI Integration & Process Documentation
 
 Generative AI was used not as a search engine, but as an active **co-engineer** for structural design, mathematical verification, firmware implementation, and visualization.
 
@@ -72,7 +72,7 @@ Generative AI was used not as a search engine, but as an active **co-engineer** 
 
 ---
 
-## 3. Mechanical Engineering & Fabrication (20% Grade Weight)
+## 3. Mechanical Engineering & Fabrication
 
 ### Mechanical Design Evolution
 
@@ -92,6 +92,9 @@ Generative AI was used not as a search engine, but as an active **co-engineer** 
 
 ### Final V10 / V10.1 Design Details & Geometry
 The final design uses a robot form factor, where the head acts as the lid and the body acts as the storage cup for the Nicla and battery.
+
+#### Final 3D-Printed TPU Robot Capsule Design
+![Final Robot Design](V10_TPU_ROBOT_4LOCK_DEEP/final_tpu_robot_design.png)
 
 * **Lid Plug Depth:** $19.5\text{ mm}$ deep neck insertion to prevent tilting.
 * **Four Snap Ribs:** Rib diameter $57.10\text{ mm}$ engaging into $58.05\text{ mm}$ grooves.
@@ -135,7 +138,7 @@ Using a standard $1000$ scale factor caused the resting resultant to read $4.1g$
 
 ---
 
-## 5. Data Visualization & Presentation (15% Grade Weight)
+## 5. Data Visualization & Presentation
 
 We created three distinct visualization clients to display telemetry.
 
