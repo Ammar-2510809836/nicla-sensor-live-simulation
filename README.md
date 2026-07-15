@@ -2,6 +2,13 @@
 **FH Kufstein Tirol · Rapid Prototyping SPS.BBM.24**  
 *Co-engineered with Generative AI (Claude & ChatGPT)*
 
+**Project Members:**
+* Khalid Ammar
+* Sarwar Muhammad Faheem
+* Pathak Keyuri Dhaval
+* Puri Ashna
+
+
 ---
 
 ## 1. Project Overview & Challenge Setup
